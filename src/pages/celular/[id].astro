@@ -1,0 +1,48 @@
+---
+import { getCollection, render } from "astro:content";
+import { SHOW_BUY_BUTTON } from "astro:env/server";
+import BaseLayout from "../../layouts/BaseLayout.astro";
+import "../../styles/global.css";
+import PhoneSales from "../../components/PhoneSales.astro";
+import BuyButton from "../../components/BuyButton.astro";
+
+export async function getStaticPaths() {
+  const phones = await getCollection("phones");
+
+  return phones.map((phone) => ({
+    params: { id: phone.slug },
+    props: { phone },
+  }));
+}
+
+const { phone } = Astro.props;
+const { data, slug } = phone;
+const { title, marca, img, vendidos, description, buy } = data;
+
+const { Content } = await render(phone);
+
+export const prerender = true
+---
+
+<BaseLayout title={`${title} - Phone Book`}>
+  <div class="flex gap-12">
+    <aside class="flex flex-col items-center gap-4">
+      <img transition:name={`img-${slug}`} class="rounded w-72 h-auto 
+      " src={`/${img}`} alt={title} />
+      <PhoneSales server:defer id={slug}>
+        <span slot="fallback" class="text-xs opacity-70">Cargando ventas...</span>
+      </PhoneSales>
+      {
+        SHOW_BUY_BUTTON && <BuyButton server:defer buy={buy}/>
+      }
+    </aside>
+    <main class="max-w-3xl">
+      <h1 
+      transition:name={`title-${slug}`} class="text-4xl font-bold mb-4">{title}</h1>
+      <div class="prose prose-invert">
+        <Content />
+      </div>
+    </main>
+  </div>
+</BaseLayout>
+ 

@@ -1,0 +1,11 @@
+---
+const BOLIVIA ='ES'
+const country = Astro.request.headers.get('X-Vercel-IP-Country') ?? 'ES'
+const storeCountry = country == BOLIVIA ? 'bolivia' : 'usa'
+const countryName = country ==BOLIVIA ? 'Bolivia' : 'Estados unidos'
+
+const {buy} = Astro.props
+const url = buy[storeCountry]
+---
+
+<a href={url}>Comprar en {countryName}</a>
